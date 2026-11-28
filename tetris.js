@@ -1,20 +1,16 @@
 // получаем доступ к основному холсту
 const canvas = document.getElementById('game');
 const context = canvas.getContext('2d');
-
 // получаем доступ к холсту с игровой статистикой
 const canvasScore = document.getElementById('score');
 const contextScore = canvasScore.getContext('2d');
-
 // размер квадратика
 const grid = 32;
 // массив с последовательностями фигур, на старте — пустой
 var tetrominoSequence = [];
-
 // с помощью двумерного массива следим за тем, что находится в каждой клетке игрового поля
 // размер поля — 10 на 20, и несколько строк ещё находится за видимой областью
 var playfield = [];
-
 // заполняем сразу массив пустыми ячейками
 for (let row = -2; row < 20; row++) {
     playfield[row] = [];
@@ -23,7 +19,6 @@ for (let row = -2; row < 20; row++) {
         playfield[row][col] = 0;
     }
 }
-
 // как рисовать каждую фигуру
 const tetrominos = {
     'I': [
@@ -62,7 +57,6 @@ const tetrominos = {
         [0, 0, 0],
     ]
 };
-
 // цвет каждой фигуры
 const colors = {
     'I': 'cyan',
@@ -73,7 +67,6 @@ const colors = {
     'J': 'blue',
     'L': 'orange'
 };
-
 // счётчик
 let count = 0;
 // текущая фигура в игре
@@ -82,7 +75,6 @@ let tetromino = getNextTetromino();
 let rAF = null;
 // флаг конца игры, на старте — неактивный
 let gameOver = false;
-
 // количество набранных очков на старте
 let score = 0;
 // рекорд игры
@@ -91,11 +83,8 @@ let record = 0;
 let level = 1;
 // имя игрока с наибольшим рейтингом
 let recordName = '';
-
 // спрашиваем имя игрока при запуске
 name = prompt("Ваше имя", "");
-
-
 // Узнаём размер хранилища
 var Storage_size = localStorage.length;
 // Если в хранилище уже что-то есть…
@@ -104,7 +93,6 @@ if (Storage_size > 0) {
     record = localStorage.record;
     recordName = localStorage.recordName;
 }
-
 // Функция возвращает случайное число в заданном диапазоне
 function getRandomInt(min, max) {
     min = Math.ceil(min);
@@ -112,7 +100,6 @@ function getRandomInt(min, max) {
 
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-
 // создаём последовательность фигур, которая появится в игре
 function generateSequence() {
     // тут — сами фигуры
@@ -126,7 +113,6 @@ function generateSequence() {
         tetrominoSequence.push(name);
     }
 }
-
 // получаем следующую фигуру
 function getNextTetromino() {
     // если следующей нет — генерируем
@@ -137,13 +123,10 @@ function getNextTetromino() {
     const name = tetrominoSequence.pop();
     // сразу создаём матрицу, с которой мы отрисуем фигуру
     const matrix = tetrominos[name];
-
     // I и O стартуют с середины, остальные — чуть левее
     const col = playfield[0].length / 2 - Math.ceil(matrix[0].length / 2);
-
     // I начинает с 21 строки (смещение -1), а все остальные — со строки 22 (смещение -2)
     const row = name === 'I' ? -1 : -2;
-
     // вот что возвращает функция 
     return {
         name: name,      // название фигуры (L, O, и т. д.)
@@ -152,7 +135,6 @@ function getNextTetromino() {
         col: col         // текущий столбец
     };
 }
-
 // поворачиваем матрицу на 90 градусов
 function rotate(matrix) {
     const N = matrix.length - 1;
@@ -162,7 +144,6 @@ function rotate(matrix) {
     // на входе матрица, и на выходе тоже отдаём матрицу
     return result;
 }
-
 // проверяем после появления или вращения, может ли матрица (фигура) быть в этом месте поля или она вылезет за его границы
 function isValidMove(matrix, cellRow, cellCol) {
     // проверяем все строки и столбцы
@@ -184,7 +165,6 @@ function isValidMove(matrix, cellRow, cellCol) {
     // а если мы дошли до этого момента и не закончили раньше — то всё в порядке
     return true;
 }
-
 // когда фигура окончательна встала на своё место
 function placeTetromino() {
     // обрабатываем все строки и столбцы в игровом поле
@@ -201,12 +181,10 @@ function placeTetromino() {
             }
         }
     }
-
     // проверяем, чтобы заполненные ряды очистились снизу вверх
     for (let row = playfield.length - 1; row >= 0;) {
         // если ряд заполнен
         if (playfield[row].every(cell => !!cell)) {
-
             score += 10;
             // считаем уровень
             level = Math.floor(score / 100) + 1;
@@ -221,7 +199,6 @@ function placeTetromino() {
                 // заносим в хранилище его имя
                 localStorage.recordName = recordName;
             }
-
             // очищаем его и опускаем всё вниз на одну клетку
             for (let r = row; r >= 0; r--) {
                 for (let c = 0; c < playfield[r].length; c++) {
@@ -237,7 +214,6 @@ function placeTetromino() {
     // получаем следующую фигуру
     tetromino = getNextTetromino();
 }
-
 // показываем надпись Game Over
 function showGameOver() {
     // прекращаем всю анимацию игры
@@ -256,7 +232,6 @@ function showGameOver() {
     context.textBaseline = 'middle';
     context.fillText('GAME OVER!', canvas.width / 2, canvas.height / 2);
 }
-
 function showScore() {
     contextScore.clearRect(0, 0, canvasScore.width, canvasScore.height);
     contextScore.globalAlpha = 1;
@@ -266,16 +241,13 @@ function showScore() {
     contextScore.fillText('Очков:   ' + score, 15, 50);
     contextScore.fillText('Чемпион: ' + recordName, 160, 20);
     contextScore.fillText('Рекорд:  ' + record, 160, 50);
-
 }
-
 // главный цикл игры
 function loop() {
     // начинаем анимацию
     rAF = requestAnimationFrame(loop);
     // очищаем холст
     context.clearRect(0, 0, canvas.width, canvas.height);
-
     // рисуем игровое поле с учётом заполненных фигур
     for (let row = 0; row < 20; row++) {
         for (let col = 0; col < 10; col++) {
@@ -288,25 +260,20 @@ function loop() {
             }
         }
     }
-
     // выводим статистику
     showScore();
-
     // рисуем текущую фигуру
     if (tetromino) {
-
         // фигура сдвигается вниз каждые 36 кадров минус значение текущего уровня. Чем больше уровень, тем быстрее падает.
         if (++count > (36 - level)) {
             tetromino.row++;
             count = 0;
-
             // если движение закончилось — рисуем фигуру в поле и проверяем, можно ли удалить строки
             if (!isValidMove(tetromino.matrix, tetromino.row, tetromino.col)) {
                 tetromino.row--;
                 placeTetromino();
             }
         }
-
         // не забываем про цвет текущей фигуры
         context.fillStyle = colors[tetromino.name];
 
@@ -322,7 +289,6 @@ function loop() {
         }
     }
 }
-
 // следим за нажатиями на клавиши
 document.addEventListener('keydown', function (e) {
     // если игра закончилась — сразу выходим
@@ -340,7 +306,6 @@ document.addEventListener('keydown', function (e) {
             tetromino.col = col;
         }
     }
-
     // стрелка вверх — поворот
     if (e.which === 38) {
         // поворачиваем фигуру на 90 градусов
@@ -350,7 +315,6 @@ document.addEventListener('keydown', function (e) {
             tetromino.matrix = matrix;
         }
     }
-
     // стрелка вниз — ускорить падение
     if (e.which === 40) {
         // смещаем фигуру на строку вниз
@@ -366,6 +330,5 @@ document.addEventListener('keydown', function (e) {
         tetromino.row = row;
     }
 });
-
 // старт игры
 rAF = requestAnimationFrame(loop);
